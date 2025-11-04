@@ -23,12 +23,11 @@ This is a static, single-page landing website for **Investment Company of Karaba
 ├── assets/
 │   ├── css/
 │   │   └── site.css       # All styles (variables, responsive, animations)
-│   ├── js/
-│   │   └── site.js        # Interactive features (mobile nav, smooth scroll, animations)
-│   └── img/
-│       └── gallery/       # SVG placeholder images (currently using Pexels in HTML)
+│   └── js/
+│       └── site.js        # Interactive features (mobile nav, smooth scroll, animations)
 ├── logo/
-│   └── ick-latest.svg     # Company logo (used in header and as favicon)
+│   ├── ick-latest.svg     # Full company logo (used in hero section)
+│   └── ick-simple.svg     # Simplified logo (used in nav and favicon)
 └── README.md              # Basic project documentation
 ```
 
@@ -52,16 +51,16 @@ npx serve .
 
 The page follows a single-page application pattern with semantic HTML5 sections:
 
-1. **Navigation** (`<nav>`) - Fixed header with smooth scroll links
-2. **Hero Section** (`#home`) - Full-viewport hero with CTA button
-3. **About Section** (`#about`) - Company info with statistics
-4. **Services Section** (`#services`) - 6 service cards with inline SVG icons
+1. **Navigation** (`<nav>`) - Fixed header with logo and smooth scroll links
+2. **Hero Section** (`#home`) - Full-viewport hero with logo, heading, and CTA button
+3. **About Section** (`#about`) - Company info with 3 statistics cards
+4. **Services Section** (`#services`) - 6 service cards with Font Awesome icons
 5. **Gallery Section** (`#gallery`) - Photo grid with captions (currently using Pexels CDN images)
 6. **Partners Section** (`#partners`) - Partner logos as placeholder initials
-7. **Contact Section** (`#contact`) - Contact info + form
+7. **Contact Section** (`#contact`) - Contact info with embedded Google Maps
 8. **Footer** - Copyright notice
 
-**Important SVG Icons**: Service section uses inline SVG icons with custom scaling transforms. When editing services, maintain the SVG structure and viewBox attributes.
+**Icon System**: Service section uses Font Awesome 6.4.0 icons (CDN). When editing services, use Font Awesome class names (e.g., `fa-building`, `fa-road`, `fa-city`).
 
 ### CSS Architecture (assets/css/site.css)
 
@@ -73,9 +72,10 @@ The page follows a single-page application pattern with semantic HTML5 sections:
 
 **Color Scheme**:
 - Primary blue: `#2c5f8d` (corporate blue)
-- Gradient hero: `linear-gradient(135deg, #1e3c72 0%, #2c5f8d 50%, #6fa3d9 100%)`
-- Light backgrounds with subtle overlays
-- White cards with hover effects
+- Hero gradient: `linear-gradient(135deg, #1e3c72 0%, #2c5f8d 50%, #6fa3d9 100%)`
+- Contact gradient: `linear-gradient(135deg, #1e3c72 0%, #2c5f8d 100%)`
+- Light backgrounds (`#f8f9fa`) for About and Gallery sections
+- White cards with hover effects and shadows
 
 **Responsive Breakpoints**:
 - Mobile: `max-width: 768px`
@@ -94,26 +94,30 @@ The page follows a single-page application pattern with semantic HTML5 sections:
 
 ## Key Technical Details
 
-### Current External Images
-The gallery section currently uses Pexels CDN images. These should be replaced with real project photos:
-- Line 236-258 in index.html contain the gallery `<figure>` elements
-- Each image needs: src URL, alt text (Azerbaijani), and caption
+### Current External Resources
+**Gallery Images**: Uses Pexels CDN (lines 136-160 in index.html). Each `<figure>` contains:
+- Image with alt text in Azerbaijani
+- Caption overlaying bottom of image
+- `loading="lazy"` for performance
+
+**Google Maps**: Embedded iframe showing Fuzuli, Azerbaijan location (lines 222-230)
 
 ### Contact Information
 - **Address**: AZ1900, Füzuli rayonu, Füzuli şəhəri, Heydər Əliyev prospekti, ev 14, mənzil 1
 - **Phone**: +995 559 006 503
 - **Email**: poladova.leman14@gmail.com
 
-### Form Behavior
-The contact form (line 321-340) currently shows a JavaScript alert on submission. To add real backend integration:
-- Form fields: name, email, phone, message
-- No validation library used - HTML5 `required` attributes only
-- Consider adding FormSpree, Netlify Forms, or custom backend
+### Contact Section
+The contact section displays:
+- Address, phone, and email information with Font Awesome icons
+- Embedded Google Maps iframe
+- No contact form currently implemented
 
 ### Logo Integration
-The site references `logo/ick-latest.svg` but it's not currently linked in the HTML. To add:
-- Update `.logo` class in nav to use `<img>` instead of text
-- Add favicon `<link>` in `<head>`
+Logos are fully integrated:
+- **Navigation** (line 14-20): `ick-simple.svg` with text "INVESTMENT COMPANY OF KARABAKH"
+- **Hero** (line 39): `ick-latest.svg` as large centered logo
+- **Favicon** (line 7): `ick-simple.svg` referenced in `<head>`
 
 ## Content Editing Guidelines
 
@@ -124,18 +128,19 @@ All content is in Azerbaijani. When editing text:
 - Section titles use title case
 
 ### Adding/Editing Services
-Service cards (line 74-225) have this structure:
+Service cards (lines 83-125) have this structure:
 ```html
 <div class="service-card">
   <div class="service-icon">
-    <svg>...</svg>  <!-- Inline SVG with specific transform scale -->
+    <i class="fas fa-icon-name"></i>
   </div>
   <h3>Service Title</h3>
   <p>Service description</p>
 </div>
 ```
 
-When adding new service icons, ensure proper SVG scaling via the `transform="scale(X)"` attribute in the `<g>` element.
+Current services use Font Awesome icons: `fa-building`, `fa-road`, `fa-city`, `fa-tasks`, `fa-tools`, `fa-lightbulb`.
+When adding services, browse Font Awesome's free icon set and use appropriate `fas` class names.
 
 ### Partners Section
 Currently uses placeholder logos with initials. To add real partner logos:
@@ -144,13 +149,9 @@ Currently uses placeholder logos with initials. To add real partner logos:
 
 ## Git Workflow
 
-**Current branch**: `feature/new-ui-split-assets`
-**Main branch**: (not specified - likely `main` or `master`)
+**Main branch**: `main`
 
-Recent commits focus on:
-- UI refinements for service icons (minimal, thin-line style)
-- Gallery improvements (themed images with captions)
-- Construction-focused imagery
+The project has transitioned from inline SVG icons to Font Awesome for better maintainability.
 
 ## Browser Support
 
@@ -165,10 +166,11 @@ For broader support, consider:
 
 ## Performance Considerations
 
-- Font Awesome loaded from CDN (6.4.0) - only icons used: `fa-map-marker-alt`, `fa-phone`, `fa-envelope`
-- Pexels images: 1200x800px with compression - consider WebP format
-- No lazy loading implemented (except `loading="lazy"` on images)
+- Font Awesome 6.4.0 loaded from CDN - icons used: `fa-building`, `fa-road`, `fa-city`, `fa-tasks`, `fa-tools`, `fa-lightbulb`, `fa-map-marker-alt`, `fa-phone`, `fa-envelope`
+- Pexels images: 1200x800px with compression, all use `loading="lazy"` attribute
+- Google Maps iframe uses `loading="lazy"`
 - No CSS/JS minification
+- Consider subsetting Font Awesome to only include used icons for smaller bundle size
 
 ## SEO & Meta Tags
 
@@ -180,11 +182,11 @@ Currently minimal. Consider adding:
 
 ## Future Enhancements
 
-Based on project structure:
-1. Replace placeholder partner logos with real logos
-2. Add real project photos to gallery
-3. Integrate contact form with backend/service
-4. Add actual logo image to header
+1. Replace placeholder partner logos with real company logos
+2. Replace Pexels gallery images with actual project photos
+3. Add contact form with backend integration (FormSpree, Netlify Forms, or custom)
+4. Consider WebP format for better image performance
 5. Add loading animations/skeleton screens
-6. Consider WebP images for better performance
-7. Add Google Maps integration for contact section
+6. Subset Font Awesome to reduce bundle size
+7. Add structured data (JSON-LD) for SEO
+8. Add more comprehensive meta tags and Open Graph tags
